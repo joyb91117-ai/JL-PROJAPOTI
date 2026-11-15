@@ -1,0 +1,40 @@
+
+name: Build JL PROJAPOTI APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'JL_PROJAPOTI.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: unzip -q JL_PROJAPOTI.zip
+
+      - name: Build APK
+        run: gradle -p JL_PROJAPOTI :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JL-PROJAPOTI-APK
+          path: JL_PROJAPOTI/app/build/outputs/apk/debug/*.apk
